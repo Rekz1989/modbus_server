@@ -1,6 +1,6 @@
 // modbus
 #include <modbus/controller.hpp>
-#include <modbus/functions/read_holding_registers.hpp>
+#include <modbus/functions/read_registers.hpp>
 
 // spdlog
 #include <spdlog/spdlog.h>
@@ -12,20 +12,26 @@ controller::controller(std::uint8_t device_addr)
     init();
 }
 
-std::size_t controller::set_error(boost::asio::mutable_buffer buff,
-                                  modbus::types::errors error_code) {
-    auto p_data = boost::asio::buffer_cast<std::uint8_t*>(buff);
-    p_data[1] |= 0b10000000;
-    p_data[2] = static_cast<std::uint8_t>(error_code);
-    return 3;
+void controller::init() {
+    add_func(modbus::types::functions::read_holding_registers,
+             std::make_shared<modbus::functions::read_registers>(
+                 m_holding_registers));
 }
+
+// std::size_t controller::set_error(boost::asio::mutable_buffer buff,
+//                                   modbus::types::errors error_code) {
+//     auto p_data = boost::asio::buffer_cast<std::uint8_t*>(buff);
+//     p_data[1] |= 0b10000000;
+//     p_data[2] = static_cast<std::uint8_t>(error_code);
+//     return 3;
+// }
 
 std::uint8_t controller::get_addr() {  //
     return m_device_addr;
 }
 
 void controller::add_holding_registers(
-    std::shared_ptr<modbus::data_units::base_holding_registers> data_unit,
+    std::shared_ptr<modbus::base_data_units::registers> data_unit,
     std::uint16_t start_addr) {
     auto length = data_unit->get_length();
     m_holding_registers.emplace(start_addr, data_unit);
@@ -73,21 +79,15 @@ std::size_t controller::request(boost::asio::yield_context yield,
     }
 }
 
-void controller::init() {
-    add_func(std::make_shared<modbus::functions::read_holding_registers>(
-        m_holding_registers));
-}
-
 void controller::add_func(
+    modbus::types::functions func_id,
     std::shared_ptr<modbus::functions::base_function> func) {
-    auto id = func->get_func_id();
-
-    if (m_functions.contains(id)) {
+    if (m_functions.contains(func_id)) {
         SPDLOG_ERROR("cfix err 1");
         return;
     }
 
-    m_functions.emplace(id, func);
+    m_functions.emplace(func_id, func);
 }
 
 }  // namespace modbus

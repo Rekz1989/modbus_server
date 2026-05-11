@@ -14,11 +14,9 @@ namespace modbus::functions {
 
 class base_function {
 public:
-    virtual modbus::types::functions get_func_id() = 0;
-
-    virtual std::size_t request(boost::asio::yield_context yield,
-                                modbus::utils::data_buffer& input,
-                                modbus::utils::data_buffer& output) = 0;
+    virtual void request(boost::asio::yield_context yield,
+                         modbus::utils::data_buffer& input,
+                         modbus::utils::data_buffer& output) = 0;
 };
 
 }  // namespace modbus::functions

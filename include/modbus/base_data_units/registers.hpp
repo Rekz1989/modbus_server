@@ -9,16 +9,17 @@
 // C++
 #include <stdint.h>
 
-namespace modbus::data_units {
+namespace modbus::base_data_units {
 
-class base_holding_registers {
+class registers {
 public:
     virtual std::uint16_t get_length() = 0;
 
     virtual void read_registers(std::uint16_t offset, std::uint16_t lenght,
                                 modbus::utils::data_buffer& output) = 0;
 
-    virtual void write_registers(modbus::utils::data_buffer& input) = 0;
+    virtual void write_registers(std::uint16_t offset, std::uint16_t lenght,
+                                 modbus::utils::data_buffer& input) = 0;
 };
 
-}  // namespace modbus::data_units
+}  // namespace modbus::base_data_units

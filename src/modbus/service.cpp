@@ -28,6 +28,13 @@ void service::run() {
     m_tcp_server = std::make_shared<modbus::tcp::mb_tcp_server>(
         m_io_context, 13101, *m_controller);
 
+    init_user_data();
+
+    m_tcp_server->run();
+    m_io_context.run();
+}
+
+void service::init_user_data() {
     // add count
     boost::asio::spawn(m_io_context, [this](boost::asio::yield_context yield) {
         auto count =
@@ -35,10 +42,6 @@ void service::run() {
         m_controller->add_holding_registers(count, 0);
         count->run(yield);
     });
-
-    m_tcp_server->run();
-
-    m_io_context.run();
 }
 
 }  // namespace modbus

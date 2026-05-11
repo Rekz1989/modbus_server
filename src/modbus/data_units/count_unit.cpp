@@ -23,7 +23,8 @@ void count_unit::read_registers(std::uint16_t offset, std::uint16_t lenght,
     output.write_reg(m_count);
 }
 
-void count_unit::write_registers(modbus::utils::data_buffer& input) {
+void count_unit::write_registers(std::uint16_t offset, std::uint16_t lenght,
+                                 modbus::utils::data_buffer& input) {
     throw std::runtime_error("cfix err 1");
 }
 

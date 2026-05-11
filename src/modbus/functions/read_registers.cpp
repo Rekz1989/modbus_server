@@ -1,5 +1,5 @@
 // modbus
-#include <modbus/functions/read_holding_registers.hpp>
+#include <modbus/functions/read_registers.hpp>
 
 // C++
 #include <cstdint>
@@ -8,16 +8,12 @@
 
 namespace modbus::functions {
 
-read_holding_registers::read_holding_registers(registers_t& registers)
+read_registers::read_registers(registers_t& registers)
     : m_registers(registers) {}
 
-modbus::types::functions read_holding_registers::get_func_id() {
-    return modbus::types::functions::read_holding_registers;
-}
-
-std::size_t read_holding_registers::request(
-    boost::asio::yield_context yield, modbus::utils::data_buffer& input,
-    modbus::utils::data_buffer& output) {  //
+void read_registers::request(boost::asio::yield_context yield,
+                             modbus::utils::data_buffer& input,
+                             modbus::utils::data_buffer& output) {  //
 
     auto start_reg = input.read_reg();
     auto reg_count = input.read_reg();
@@ -46,8 +42,6 @@ std::size_t read_holding_registers::request(
             }
         }
     }
-
-    return reg_count;
 }
 
 }  // namespace modbus::functions
